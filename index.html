@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encantto Afro | Agendamento</title>
+<style>
+:root{--g:#d8b36a;--c:#f6eee4;--b:#120b09;--x:#2b1712}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,var(--b),var(--x));color:var(--c);font-family:Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:20px}.hero{text-align:center;padding:30px 0}
+.logo{width:90px;height:90px;border:2px solid var(--g);border-radius:50%;display:grid;place-items:center;margin:auto;color:var(--g);font-size:28px}
+h1,h2{font-family:Georgia,serif;color:#f2d59a}h1{margin:14px 0 4px}.muted{color:#cbb9ab}
+.card{background:#ffffff0d;border:1px solid #d8b36a55;border-radius:18px;padding:20px;margin:16px 0}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+input,button{width:100%;padding:14px;border-radius:11px;border:1px solid #6e5044;background:#1b100d;color:var(--c);font-size:16px}
+.services,.days,.times{display:grid;gap:9px}.service{display:flex;justify-content:space-between;padding:13px;border:1px solid #6e5044;border-radius:10px;cursor:pointer}.service.active,.day.active,.time.active{background:var(--g);color:#180e0a}
+.price{color:#f2d59a}.service.active .price{color:#180e0a}
+.days{grid-template-columns:1fr 1fr}.day,.time{padding:13px;text-align:center;border:1px solid #6e5044;border-radius:10px;cursor:pointer}.times{grid-template-columns:repeat(3,1fr)}
+.time.disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+button{margin-top:20px;background:linear-gradient(90deg,#b98b3e,#e5c477);color:#180e0a;border:0;font-weight:bold}
+.notice{font-size:13px;color:#cbb9ab;line-height:1.5}.success{display:none;text-align:center}
+@media(max-width:500px){.times{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body><main>
+<section class="hero"><div class="logo">EA</div><h1>Encantto Afro</h1><div class="muted">Studio de Tranças & Beleza</div></section>
+
+<div class="card"><h2>Agende seu horário ✨</h2>
+<p class="notice">Atendimento para agendamento aos <b>sábados e domingos</b>.</p>
+<label>1. Escolha o serviço</label>
+<div class="services" id="services">
+<div class="service" data-s="Tranças" data-p="A partir de R$ 180"><span>Tranças</span><span class="price">A partir de R$ 180</span></div>
+<div class="service" data-s="Realinhamento capilar" data-p="A partir de R$ 150"><span>Realinhamento capilar</span><span class="price">A partir de R$ 150</span></div>
+<div class="service" data-s="Nanoplastia" data-p="A partir de R$ 200"><span>Nanoplastia</span><span class="price">A partir de R$ 200</span></div>
+<div class="service" data-s="Botox capilar" data-p="A partir de R$ 150"><span>Botox capilar</span><span class="price">A partir de R$ 150</span></div>
+</div>
+<label>2. Escolha o dia</label><div class="days"><div class="day" data-d="Sábado">Sábado</div><div class="day" data-d="Domingo">Domingo</div></div>
+<label>3. Escolha o horário</label><div class="times" id="times"></div>
+<label>4. Seus dados</label><input id="name" placeholder="Nome completo"><br><br><input id="phone" placeholder="WhatsApp com DDD" inputmode="tel">
+<button id="book">Confirmar agendamento</button>
+<p class="notice">Esta versão guarda os horários neste navegador. Para uma agenda compartilhada entre celulares, conectaremos um banco de dados depois.</p>
+</div>
+
+<div class="card"><h2>📍 Onde estamos</h2><p>QR 410, Conjunto 12, Casa 18<br>Samambaia Norte — DF<br>CEP 72320-014</p></div>
+<div class="card success" id="ok"><h2>Agendamento solicitado!</h2><p id="summary"></p></div>
+<p class="muted" style="text-align:center;font-size:13px">Encantto Afro • Studio de Tranças & Beleza</p>
+</main>
+<script>
+const slots=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00"];
+let service="",price="",day="",time="";
+const get=()=>JSON.parse(localStorage.getItem("encantto_agendamentos")||"[]");
+function render(){let e=document.getElementById("times");e.innerHTML="";slots.forEach(t=>{let b=document.createElement("div");b.className="time";b.textContent=t;let used=get().some(x=>x.day==day&&x.time==t);if(used)b.classList.add("disabled");else b.onclick=()=>{time=t;render()};if(t==time)b.classList.add("active");e.appendChild(b)})}
+document.querySelectorAll(".service").forEach(e=>e.onclick=()=>{document.querySelectorAll(".service").forEach(x=>x.classList.remove("active"));e.classList.add("active");service=e.dataset.s;price=e.dataset.p});
+document.querySelectorAll(".day").forEach(e=>e.onclick=()=>{document.querySelectorAll(".day").forEach(x=>x.classList.remove("active"));e.classList.add("active");day=e.dataset.d;time="";render()});
+document.getElementById("book").onclick=()=>{let name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim();if(!service||!day||!time||!name||!phone)return alert("Preencha todos os campos.");let a=get();if(a.some(x=>x.day==day&&x.time==time)){alert("Horário indisponível.");render();return}a.push({name,phone,service,price,day,time});localStorage.setItem("encantto_agendamentos",JSON.stringify(a));document.getElementById("summary").innerHTML="<b>"+name+"</b><br>"+service+" — "+price+"<br>"+day+" às "+time+"<br>WhatsApp: "+phone;document.getElementById("ok").style.display="block";document.getElementById("ok").scrollIntoView({behavior:"smooth"});render()};
+render();
+</script></body></html>
